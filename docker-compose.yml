@@ -1,0 +1,19 @@
+services:
+  faultline:
+    build: .
+    ports:
+      - "127.0.0.1:8501:8501"
+    env_file:
+      - .env
+    environment:
+      FAULTLINE_DB_PATH: /app/data/faultline.db
+    volumes:
+      - faultline_data:/app/data
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+volumes:
+  faultline_data:

@@ -1,0 +1,2 @@
+event_date,batch_id,product,line_id,machine_id,shift,units_produced,defects,material_lot,defect_type,source_label
+2025-01-01,BATCH-001,PRODUCT-A,LINE-A,MACHINE-01,Day,300,6,LOT-001,Dimensional,uploaded
