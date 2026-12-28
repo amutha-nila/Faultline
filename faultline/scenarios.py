@@ -1,3 +1,4 @@
+
 import numpy as np
 import pandas as pd
 
@@ -23,51 +24,97 @@ def scenario_catalog():
 def generate_scenario(sid, seed=42, days=90):
     sid = str(sid).upper()
     ids = {x["id"] for x in CATALOG}
+
     if sid not in ids:
         raise ValueError(f"Unknown scenario {sid}")
+
     rng = np.random.default_rng(seed)
     dates = pd.date_range("2025-01-01", periods=int(days), freq="D")
+
     lines = ["LINE-A", "LINE-B", "LINE-C"]
-    machines = {"LINE-A": ["M-A1", "M-A2"], "LINE-B": ["M-B1", "M-B2"], "LINE-C": ["M-C1", "M-C2"]}
+
+    machines = {
+        "LINE-A": ["M-A1", "M-A2"],
+        "LINE-B": ["M-B1", "M-B2"],
+        "LINE-C": ["M-C1", "M-C2"],
+    }
+
     rows = []
     cut = max(1, int(days * 0.6))
+
     for i, day in enumerate(dates):
         for line in lines:
             for machine in machines[line]:
                 shift = rng.choice(["Day", "Evening", "Night"])
+
                 base = 0.035
                 probability = base
+
+                intervention_applied = (
+                    sid in {"S04", "S05"}
+                    and line == "LINE-C"
+                    and i >= cut
+                )
+
                 if sid == "S02" and line == "LINE-A" and i >= cut:
                     probability *= 2.2
+
                 elif sid == "S03" and line == "LINE-B":
                     probability *= 1 + i / max(1, days)
+
                 elif sid == "S04" and line == "LINE-C" and i >= cut:
                     probability *= 0.55
-                elif sid == "S05" and line == "LINE-C" and i >= cut:
-                    probability *= 1.05
-                elif sid == "S06" and i < max(2, days // 4):
-                    probability *= 2.0
+
                 elif sid == "S07" and line == "LINE-A":
                     if cut // 2 <= i < cut:
                         probability *= 0.55
                     elif i >= cut:
                         probability *= 1.8
+
+                elif sid == "S06" and i < max(2, days // 4):
+                    probability *= 2.0
+
                 elif sid == "S08" and shift == "Night":
                     probability *= 1.8
+
                 elif sid == "S09" and machine == "M-A2":
                     probability *= 1.8
+
                 if sid == "S10" and line == "LINE-A":
-                    units = int(rng.integers(50, 251) if i % 3 == 0 else rng.integers(90, 130))
+                    units = int(
+                        rng.integers(50, 251)
+                        if i % 3 == 0
+                        else rng.integers(90, 130)
+                    )
                 else:
                     units = int(rng.integers(100, 180))
-                defects = int(rng.binomial(units, min(float(probability), 0.55)))
+
+                defects = int(
+                    rng.binomial(
+                        units,
+                        min(float(probability), 0.55),
+                    )
+                )
+
                 rows.append({
-                    "event_date": day, "batch_id": f"{sid}-{day:%Y%m%d}-{line}-{machine}",
-                    "product": rng.choice(["Product-X", "Product-Y", "Product-Z"]),
-                    "line_id": line, "machine_id": machine, "shift": shift,
-                    "units_produced": units, "defects": defects,
-                    "material_lot": f"LOT-{rng.integers(100,130)}",
-                    "defect_type": rng.choice(["Surface", "Dimensional", "Assembly", "Material"]),
+                    "event_date": day,
+                    "batch_id": (
+                        f"{sid}-{day:%Y%m%d}-{line}-{machine}"
+                    ),
+                    "product": rng.choice(
+                        ["Product-X", "Product-Y", "Product-Z"]
+                    ),
+                    "line_id": line,
+                    "machine_id": machine,
+                    "shift": shift,
+                    "units_produced": units,
+                    "defects": defects,
+                    "material_lot": f"LOT-{rng.integers(100, 130)}",
+                    "defect_type": rng.choice(
+                        ["Surface", "Dimensional", "Assembly", "Material"]
+                    ),
+                    "intervention_applied": bool(intervention_applied),
                     "source_label": f"synthetic_scenario_{sid}",
                 })
+
     return pd.DataFrame(rows)

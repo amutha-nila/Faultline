@@ -1,0 +1,174 @@
+{
+    "dataset": "UCI Steel Plates Faults",
+    "observations": 1941,
+    "feature_count": 27,
+    "class_count": 7,
+    "train_observations": 1455,
+    "test_observations": 486,
+    "random_state": 42,
+    "test_size": 0.25,
+    "baseline": {
+        "accuracy": 0.345679012345679,
+        "balanced_accuracy": 0.14285714285714285,
+        "macro_f1": 0.07339449541284404
+    },
+    "model": {
+        "accuracy": 0.7962962962962963,
+        "balanced_accuracy": 0.7985351994495257,
+        "macro_f1": 0.8129694432060642,
+        "weighted_f1": 0.7980854737511085
+    },
+    "per_class": {
+        "Bumps": {
+            "precision": 0.7272727272727273,
+            "recall": 0.7128712871287128,
+            "f1_score": 0.72,
+            "support": 101
+        },
+        "Dirtiness": {
+            "precision": 0.9285714285714286,
+            "recall": 0.9285714285714286,
+            "f1_score": 0.9285714285714286,
+            "support": 14
+        },
+        "K_Scratch": {
+            "precision": 0.967391304347826,
+            "recall": 0.9081632653061225,
+            "f1_score": 0.9368421052631579,
+            "support": 98
+        },
+        "Other_Faults": {
+            "precision": 0.7282608695652174,
+            "recall": 0.7976190476190477,
+            "f1_score": 0.7613636363636364,
+            "support": 168
+        },
+        "Pastry": {
+            "precision": 0.6052631578947368,
+            "recall": 0.5897435897435898,
+            "f1_score": 0.5974025974025974,
+            "support": 39
+        },
+        "Stains": {
+            "precision": 0.875,
+            "recall": 0.7777777777777778,
+            "f1_score": 0.8235294117647058,
+            "support": 18
+        },
+        "Z_Scratch": {
+            "precision": 0.9767441860465116,
+            "recall": 0.875,
+            "f1_score": 0.9230769230769231,
+            "support": 48
+        }
+    },
+    "confusion_matrix": [
+        [
+            72,
+            1,
+            0,
+            24,
+            4,
+            0,
+            0
+        ],
+        [
+            0,
+            13,
+            0,
+            1,
+            0,
+            0,
+            0
+        ],
+        [
+            0,
+            0,
+            89,
+            8,
+            0,
+            1,
+            0
+        ],
+        [
+            19,
+            0,
+            2,
+            134,
+            11,
+            1,
+            1
+        ],
+        [
+            5,
+            0,
+            0,
+            11,
+            23,
+            0,
+            0
+        ],
+        [
+            1,
+            0,
+            0,
+            3,
+            0,
+            14,
+            0
+        ],
+        [
+            2,
+            0,
+            1,
+            3,
+            0,
+            0,
+            42
+        ]
+    ],
+    "class_labels": [
+        "Bumps",
+        "Dirtiness",
+        "K_Scratch",
+        "Other_Faults",
+        "Pastry",
+        "Stains",
+        "Z_Scratch"
+    ],
+    "feature_importance": {
+        "Length_of_Conveyer": 0.0684501549252229,
+        "LogOfAreas": 0.06698832817125118,
+        "Pixels_Areas": 0.060489003951635444,
+        "Sum_of_Luminosity": 0.05376797404455143,
+        "Outside_X_Index": 0.05049833422207599,
+        "Minimum_of_Luminosity": 0.047337681779477274,
+        "Orientation_Index": 0.044276374492725236,
+        "X_Maximum": 0.043391860191697544,
+        "Steel_Plate_Thickness": 0.043179557369295525,
+        "X_Minimum": 0.04186183455065823,
+        "Log_X_Index": 0.04130290716996233,
+        "Square_Index": 0.041160555303976464,
+        "SigmoidOfAreas": 0.037226507609639234,
+        "Edges_Index": 0.03437740508937249,
+        "Y_Minimum": 0.032482974488054726,
+        "Y_Maximum": 0.031993884870402355,
+        "Luminosity_Index": 0.03142624261524245,
+        "Log_Y_Index": 0.028147058877005807,
+        "Edges_Y_Index": 0.028110920680516238,
+        "X_Perimeter": 0.027274814196152932,
+        "Y_Perimeter": 0.026758253672295042,
+        "Maximum_of_Luminosity": 0.025892199433268127,
+        "Edges_X_Index": 0.024000774575467596,
+        "TypeOfSteel_A300": 0.023292496254337713,
+        "Empty_Index": 0.0227760922059474,
+        "TypeOfSteel_A400": 0.020807982890504582,
+        "Outside_Global_Index": 0.002727826369263848
+    },
+    "limitations": [
+        "Historical defect-classification dataset.",
+        "Random holdout evaluation, not temporal validation.",
+        "Results do not establish live factory performance.",
+        "No production intervention records are available."
+    ]
+}

@@ -1,3 +1,4 @@
+
 import sqlite3
 import json
 from contextlib import contextmanager
@@ -8,9 +9,17 @@ from faultline.config import DB_PATH
 
 
 PRODUCTION_COLUMNS = [
-    "event_date", "batch_id", "product", "line_id",
-    "machine_id", "shift", "units_produced", "defects",
-    "material_lot", "defect_type", "source_label"
+    "event_date",
+    "batch_id",
+    "product",
+    "line_id",
+    "machine_id",
+    "shift",
+    "units_produced",
+    "defects",
+    "material_lot",
+    "defect_type",
+    "source_label",
 ]
 
 
@@ -85,11 +94,31 @@ def init_db():
                 created_at TEXT DEFAULT CURRENT_TIMESTAMP
             )
         """)
-        con.execute("CREATE INDEX IF NOT EXISTS idx_production_date ON production(event_date)")
-        con.execute("CREATE INDEX IF NOT EXISTS idx_production_line ON production(line_id)")
-        con.execute("CREATE INDEX IF NOT EXISTS idx_telemetry_source_time ON telemetry(source, observed_at)")
-        con.execute("CREATE INDEX IF NOT EXISTS idx_capa_line ON capa(line_id)")
-        con.execute("CREATE UNIQUE INDEX IF NOT EXISTS uq_telemetry_source_observed ON telemetry(source, observed_at)")
+
+        con.execute("""
+            CREATE INDEX IF NOT EXISTS idx_production_date
+            ON production(event_date)
+        """)
+
+        con.execute("""
+            CREATE INDEX IF NOT EXISTS idx_production_line
+            ON production(line_id)
+        """)
+
+        con.execute("""
+            CREATE INDEX IF NOT EXISTS idx_telemetry_source_time
+            ON telemetry(source, observed_at)
+        """)
+
+        con.execute("""
+            CREATE INDEX IF NOT EXISTS idx_capa_line
+            ON capa(line_id)
+        """)
+
+        con.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS uq_telemetry_source_observed
+            ON telemetry(source, observed_at)
+        """)
 
 
 def _prepare_production(df):
@@ -99,18 +128,19 @@ def _prepare_production(df):
         if col not in result.columns:
             if col == "source_label":
                 result[col] = "uploaded"
-            elif col in ("material_lot",):
+            elif col == "material_lot":
                 result[col] = ""
             elif col == "defect_type":
                 result[col] = "Unspecified"
             else:
-                raise ValueError(f"Missing production column: {col}")
+                raise ValueError(f"Missing required column: {col}")
 
     result = result[PRODUCTION_COLUMNS]
 
-    result["event_date"] = pd.to_datetime(
-        result["event_date"], errors="raise"
-    ).dt.strftime("%Y-%m-%d")
+    result["event_date"] = (
+        pd.to_datetime(result["event_date"], errors="raise")
+        .dt.strftime("%Y-%m-%d")
+    )
 
     return result
 
@@ -158,19 +188,32 @@ def append_production(df):
     return len(data)
 
 
-def add_capa(name, line, intervention_date, owner,
-             status, description=""):
-
+def add_capa(
+    action_name,
+    line_id,
+    intervention_date,
+    owner,
+    status,
+    description=""
+):
     with connect() as con:
         con.execute("""
             INSERT INTO capa (
-                action_name, line_id, intervention_date,
-                owner, status, description
+                action_name,
+                line_id,
+                intervention_date,
+                owner,
+                status,
+                description
             )
             VALUES (?, ?, ?, ?, ?, ?)
         """, (
-            name, line, intervention_date,
-            owner, status, description
+            action_name,
+            line_id,
+            str(intervention_date),
+            owner,
+            status,
+            description
         ))
 
 
@@ -182,18 +225,25 @@ def load_capa():
         )
 
 
-def add_telemetry(observed_at, source,
-                  temperature_c=None,
-                  vibration_mm_s=None,
-                  current_a=None,
-                  rpm=None,
-                  payload=None):
-
+def add_telemetry(
+    observed_at,
+    source,
+    temperature_c=None,
+    vibration_mm_s=None,
+    current_a=None,
+    rpm=None,
+    payload=None
+):
     with connect() as con:
-        con.execute("""
+        cursor = con.execute("""
             INSERT OR IGNORE INTO telemetry (
-                observed_at, source, temperature_c,
-                vibration_mm_s, current_a, rpm, payload_json
+                observed_at,
+                source,
+                temperature_c,
+                vibration_mm_s,
+                current_a,
+                rpm,
+                payload_json
             )
             VALUES (?, ?, ?, ?, ?, ?, ?)
         """, (
@@ -205,6 +255,8 @@ def add_telemetry(observed_at, source,
             rpm,
             json.dumps(payload or {}, default=str)
         ))
+
+        return cursor.rowcount == 1
 
 
 def load_telemetry(source=None):
@@ -218,22 +270,36 @@ def load_telemetry(source=None):
     query += " ORDER BY observed_at DESC"
 
     with connect() as con:
-        return pd.read_sql_query(query, con, params=params)
+        return pd.read_sql_query(
+            query,
+            con,
+            params=params
+        )
 
 
-def log_ingestion(source, received, inserted,
-                  status="success", message=""):
-
+def log_ingestion(
+    source,
+    received,
+    inserted,
+    status="success",
+    message=""
+):
     with connect() as con:
         con.execute("""
             INSERT INTO ingestion_runs (
-                source, records_received,
-                records_inserted, status, message
+                source,
+                records_received,
+                records_inserted,
+                status,
+                message
             )
             VALUES (?, ?, ?, ?, ?)
         """, (
-            source, received, inserted,
-            status, message
+            source,
+            received,
+            inserted,
+            status,
+            message
         ))
 
 
